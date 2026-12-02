@@ -11,14 +11,12 @@ Catatan Prototype:
 """
 
 from datetime import datetime
+from cli.utils import header, garis, tekan_enter
+from cli.menu import login_admin
 
 # ============================================================
 # DATA STATIS (pengganti database)
 # ============================================================
-
-# Kredensial admin statis
-ADMIN_USERNAME = "admin"
-ADMIN_PASSWORD = "admin123"
 
 # Konfigurasi sistem (bisa diubah via menu)
 config = {
@@ -51,41 +49,6 @@ riwayat_absensi = [
 
 # Counter untuk generate ID pengguna baru
 _id_counter = len(data_pengguna) + 1
-
-
-# ============================================================
-# FUNGSI-FUNGSI UTILITAS
-# ============================================================
-
-def garis(char="=", panjang=50):
-    print(char * panjang)
-
-def header(judul):
-    garis()
-    print(f"  {judul}")
-    garis()
-
-def tekan_enter():
-    input("\n[Tekan Enter untuk kembali ke menu...]")
-
-
-# ============================================================
-# FUNGSI: LOGIN ADMINISTRATOR
-# ============================================================
-
-def login_admin():
-    """Autentikasi administrator dengan kredensial statis."""
-    header("LOGIN ADMINISTRATOR")
-    username = input("  Username : ")
-    password = input("  Password : ")
-
-    if username == ADMIN_USERNAME and password == ADMIN_PASSWORD:
-        print("\n  [✓] Login berhasil! Selamat datang, Admin.")
-        return True
-    else:
-        print("\n  [✗] Username atau password salah!")
-        return False
-
 
 # ============================================================
 # MENU 1: CATAT KEHADIRAN (Presensi Real-Time)
