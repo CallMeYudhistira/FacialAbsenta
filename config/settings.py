@@ -18,6 +18,18 @@ load_dotenv(dotenv_path=ENV_PATH)
 ADMIN_USERNAME = os.getenv("ADMIN_USERNAME", "admin")
 ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "admin123")
 
+def _resolve_path(raw_path):
+    """Mengubah path relatif menjadi path absolut terhadap root project."""
+    p = Path(raw_path)
+    return str(p if p.is_absolute() else BASE_DIR / p)
+
+
+# Path penyimpanan folder CSV database, log unknown, dan hasil ekspor laporan
+DATA_DIR = _resolve_path(os.getenv("DATA_DIR", "storage/data"))
+UNKNOWN_LOG_PATH = _resolve_path(os.getenv("UNKNOWN_LOG_PATH", "logs/unknown_attempts.log"))
+EXPORT_DIR = _resolve_path(os.getenv("EXPORT_DIR", "exports"))
+
+
 def _baca_int(nama_env, default):
     """Membaca integer dari environment variable dengan fallback aman."""
     try:
@@ -40,3 +52,21 @@ config = {
     "threshold": _baca_float("TOLERANCE_THRESHOLD", 0.6),
     "anti_duplicate_delay_menit": _baca_int("ANTI_DUPLICATE_DELAY", 30),
 }
+
+
+def simpan_config(env_file=None):
+    """
+    Menyimpan perubahan konfigurasi ke file .env agar permanen saat restart.
+    Jika file .env belum ada, akan dibuat otomatis.
+    """
+    env_path = Path(env_file or ENV_PATH)
+    if not env_path.exists():
+        env_path.write_text(
+            f"ADMIN_USERNAME={ADMIN_USERNAME}\n"
+            f"ADMIN_PASSWORD={ADMIN_PASSWORD}\n",
+            encoding="utf-8",
+        )
+
+    set_key(str(env_path), "CAMERA_INDEX", str(config["camera_index"]), quote_mode="never")
+    set_key(str(env_path), "TOLERANCE_THRESHOLD", str(config["threshold"]), quote_mode="never")
+    set_key(str(env_path), "ANTI_DUPLICATE_DELAY", str(config["anti_duplicate_delay_menit"]), quote_mode="never")
