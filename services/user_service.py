@@ -41,3 +41,22 @@ def lihat_pengguna(uid):
     if pengguna and pengguna["role"] == "Administrator":
         return None
     return pengguna
+
+def edit_data_pengguna(uid, nama=None, nim_nip=None, role=None):
+    """
+    Mengupdate data pengguna.
+    Return: (berhasil: bool, pesan: str)
+    """
+    pengguna = lihat_pengguna(uid)
+    if pengguna is None:
+        return False, f"ID '{uid}' tidak ditemukan."
+
+    if nim_nip and nim_nip != pengguna["nim_nip"]:
+        duplikat = get_pengguna_by_nim(nim_nip)
+        if duplikat is not None:
+            return False, f"NIM/NIP '{nim_nip}' sudah digunakan oleh {duplikat['id_pengguna']}."
+
+    berhasil = update_pengguna(uid, nama=nama, nim_nip=nim_nip, role=role)
+    if not berhasil:
+        return False, f"Gagal memperbarui data '{uid}'."
+    return True, f"Data pengguna '{uid}' berhasil diperbarui."
