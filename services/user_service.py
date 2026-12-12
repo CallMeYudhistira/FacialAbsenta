@@ -34,3 +34,10 @@ def daftar_pengguna_baru(nim_nip, nama, role, sim_mode=False):
 def lihat_semua_pengguna():
     """Return dictionary seluruh pengguna non-admin."""
     return get_semua_pengguna()
+
+def lihat_pengguna(uid):
+    """Return data satu pengguna atau None."""
+    pengguna = get_pengguna(uid)
+    if pengguna and pengguna["role"] == "Administrator":
+        return None
+    return pengguna
