@@ -30,3 +30,7 @@ def daftar_pengguna_baru(nim_nip, nama, role, sim_mode=False):
 
     id_baru = tambah_pengguna(nama, nim_nip, role, hasil_rekam)
     return True, id_baru
+
+def lihat_semua_pengguna():
+    """Return dictionary seluruh pengguna non-admin."""
+    return get_semua_pengguna()
