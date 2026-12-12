@@ -60,3 +60,10 @@ def edit_data_pengguna(uid, nama=None, nim_nip=None, role=None):
     if not berhasil:
         return False, f"Gagal memperbarui data '{uid}'."
     return True, f"Data pengguna '{uid}' berhasil diperbarui."
+
+def hapus_data_pengguna(uid):
+    """
+    Menghapus pengguna beserta data biometrik & log absensinya.
+    Return: True jika berhasil, False jika ID tidak ditemukan.
+    """
+    return hapus_pengguna(uid)
