@@ -1,77 +1,75 @@
-from cli.utils import header, tekan_enter, garis
-from config.settings import config
-from services.user_service import data_pengguna
+"""
+Logika pencatatan absensi, anti-duplikasi berbasis jeda menit, dan log unknown.
+"""
+
 from datetime import datetime
 
-# ============================================================
-# MENU 1: CATAT KEHADIRAN (Presensi Real-Time)
-# ============================================================
+from config.settings import config
+from engine.face_engine import scan_wajah
+from storage.db_handler import (
+    catat_log_unknown,
+    get_absensi_terakhir,
+    get_pengguna,
+    get_semua_biometrik,
+    tambah_absensi,
+)
 
-# Riwayat absensi: list of dict
-riwayat_absensi = [
-    {"id_pengguna": "USR001", "nama": "Budi Santoso", "waktu": "2026-11-06 08:01:23", "status": "Hadir"},
-    {"id_pengguna": "USR002", "nama": "Siti Aminah", "waktu": "2026-11-06 08:05:47", "status": "Hadir"},
-]
 
-def catat_kehadiran():
+def proses_kehadiran(sim_mode=False):
     """
-    Simulasi presensi real-time:
-    - Simulasi scan wajah (user mengetik ID pengguna)
-    - Cocokkan dengan data terdaftar
-    - Cek anti-duplikasi
-    - Catat ke riwayat atau tandai Unknown
+    Alur lengkap pencatatan kehadiran:
+    1. Ambil seluruh embedding terdaftar dari database
+    2. Scan wajah (kamera real-time atau mode simulasi)
+    3. Tangani pembatalan / error kamera / wajah unknown
+    4. Validasi ID pengguna terdaftar
+    5. Cek batas jeda anti-duplikasi (dalam menit)
+    6. Catat kehadiran ke database
+
+    Return: (status: str, detail: dict atau str)
+      status: "berhasil", "unknown", "tidak_ditemukan", "duplikat", "batal", "error_kamera"
     """
-    header("CATAT KEHADIRAN (Simulasi Face Scan)")
+    daftar_biometrik = get_semua_biometrik()
+    status_scan, nilai = scan_wajah(daftar_biometrik, sim_mode=sim_mode)
 
-    print("  [Kamera aktif - simulasi scanning wajah...]")
-    print(f"  Konfigurasi: Threshold={config['threshold']}, "
-          f"Delay={config['anti_duplicate_delay_menit']} menit\n")
+    if status_scan == "batal":
+        return "batal", nilai or "Pemindaian wajah dibatalkan."
 
-    id_terdeteksi = input("  Masukkan ID Pengguna yang terdeteksi\n"
-                          "  (ketik 'unknown' jika wajah tidak dikenali): ").strip()
+    if status_scan == "error_kamera":
+        return "error_kamera", nilai
 
-    waktu_sekarang = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    waktu_sekarang = datetime.now()
+    waktu_str = waktu_sekarang.strftime("%Y-%m-%d %H:%M:%S")
 
     # --- Wajah tidak dikenali ---
-    if id_terdeteksi.lower() == "unknown":
-        print("\n  [!] Wajah tidak dikenali (Unknown).")
-        print(f"  [LOG] {waktu_sekarang} - Wajah tidak dikenal terdeteksi.")
-        tekan_enter()
-        return
+    if status_scan == "unknown":
+        path_log = catat_log_unknown(waktu_str)
+        return "unknown", f"{waktu_str} - Wajah tidak dikenal dicatat ke {path_log}"
 
-    # --- Cek apakah ID terdaftar ---
-    if id_terdeteksi not in data_pengguna:
-        print(f"\n  [✗] ID '{id_terdeteksi}' tidak ditemukan dalam data.")
-        tekan_enter()
-        return
+    # --- Cek apakah ID terdaftar (non-admin) ---
+    pengguna = get_pengguna(nilai)
+    if pengguna is None or pengguna["role"] == "Administrator":
+        return "tidak_ditemukan", nilai
 
-    pengguna = data_pengguna[id_terdeteksi]
-
-    # --- Cek duplikasi absensi (simulasi sederhana: cek tanggal hari ini) ---
-    hari_ini = datetime.now().strftime("%Y-%m-%d")
-    sudah_absen = False
-    for record in riwayat_absensi:
-        if record["id_pengguna"] == id_terdeteksi and record["waktu"].startswith(hari_ini):
-            sudah_absen = True
-            break
-
-    if sudah_absen:
-        print(f"\n  [!] {pengguna['nama']} sudah melakukan absensi hari ini.")
-        print(f"  (Anti-duplikasi aktif: delay {config['anti_duplicate_delay_menit']} menit)")
-        tekan_enter()
-        return
+    # --- Cek anti-duplikasi berdasarkan jeda menit ---
+    delay_menit = config["anti_duplicate_delay_menit"]
+    terakhir_str = get_absensi_terakhir(nilai)
+    if terakhir_str and delay_menit > 0:
+        terakhir_dt = datetime.strptime(terakhir_str, "%Y-%m-%d %H:%M:%S")
+        selisih_menit = (waktu_sekarang - terakhir_dt).total_seconds() / 60
+        if selisih_menit < delay_menit:
+            sisa_menit = max(1, int(round(delay_menit - selisih_menit)))
+            return "duplikat", {
+                "nama": pengguna["nama"],
+                "delay": delay_menit,
+                "sisa_menit": sisa_menit,
+            }
 
     # --- Catat kehadiran ---
-    record_baru = {
-        "id_pengguna": id_terdeteksi,
+    tambah_absensi(nilai, timestamp_dt=waktu_sekarang, status="Hadir")
+    return "berhasil", {
+        "id_pengguna": nilai,
         "nama": pengguna["nama"],
-        "waktu": waktu_sekarang,
-        "status": "Hadir",
+        "nim_nip": pengguna["nim_nip"],
+        "role": pengguna["role"],
+        "waktu": waktu_str,
     }
-    riwayat_absensi.append(record_baru)
-
-    print(f"\n  [✓] Kehadiran berhasil dicatat!")
-    print(f"      Nama   : {pengguna['nama']}")
-    print(f"      NIM/NIP: {pengguna['nim_nip']}")
-    print(f"      Waktu  : {waktu_sekarang}")
-    tekan_enter()
