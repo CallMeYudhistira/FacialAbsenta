@@ -17,8 +17,6 @@ Facial Absenta adalah aplikasi presensi biometrik berbasis terminal yang dikemba
 - [Prasyarat Sistem](#prasyarat-sistem)
 - [Instalasi & Konfigurasi](#instalasi--konfigurasi)
 - [Cara Menjalankan & Menggunakan Aplikasi](#cara-menjalankan--menggunakan-aplikasi)
-- [Pengujian](#pengujian)
-- [Dokumen Terkait](#dokumen-terkait)
 
 ---
 
@@ -103,12 +101,6 @@ FacialAbsenta/
 │   └── user_service.py                        # Logika CRUD pengguna & validasi NIM/NIP
 ├── storage/
 │   └── db_handler.py                          # Handler database CSV (pandas) & log unknown
-├── tests/
-│   └── test_facial_absenta.py                 # Suite pengujian otomatis (pytest)
-├── ERD.md                                     # Spesifikasi ERD & skema DBML
-├── flow.txt                                   # Ringkasan menu & alur kerja sistem
-├── SKPL Kelompok 7 Absensi Face Recognition.pdf
-└── TEST CASE FACIAL ABSENTA - Sheet1.csv      # Skenario pengujian aplikasi (TC01–TC70)
 ```
 
 > Direktori *runtime* seperti `storage/data/`, `logs/`, dan `exports/` akan dibuat otomatis saat aplikasi dijalankan dan diabaikan oleh Git (`.gitignore`).
@@ -117,7 +109,7 @@ FacialAbsenta/
 
 ## Alur Kerja Sistem
 
-Mengacu pada [flow.txt](flow.txt) dan **Bab 4 SKPL**:
+Mengacu pada **Bab 4 SKPL**:
 
 ```text
 [Menu Utama]
@@ -147,7 +139,7 @@ Mengacu pada [flow.txt](flow.txt) dan **Bab 4 SKPL**:
 
 ## Desain Basis Data & ERD
 
-Mengacu pada [ERD.md](ERD.md) dan **Bab 9.3 SKPL**, penyimpanan data menggunakan tiga berkas CSV terstruktur di folder `storage/data/` (dikelola menggunakan `pandas`):
+Mengacu pada **Bab 9.3 SKPL**, penyimpanan data menggunakan tiga berkas CSV terstruktur di folder `storage/data/` (dikelola menggunakan `pandas`):
 
 | Entitas / Berkas | Kolom | Keterangan |
 | :--- | :--- | :--- |
