@@ -30,3 +30,7 @@ def gagal(pesan):
 def peringatan(pesan):
     """Mencetak pesan peringatan berwarna kuning."""
     print(Fore.YELLOW + pesan)
+
+def info(pesan):
+    """Mencetak pesan informasi berwarna cyan."""
+    print(Fore.CYAN + pesan)
