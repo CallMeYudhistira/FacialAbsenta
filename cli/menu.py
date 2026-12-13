@@ -1,75 +1,42 @@
 """
-Menu utama & sub-menu CLI (semua input/print ada di sini).
-Layer ini hanya menangani tampilan dan input, lalu memanggil services.
+Menu utama & sub-menu CLI (semua interaksi terminal ada di sini).
+Layer ini hanya menangani tampilan dan input, lalu memanggil layer services.
 """
 
-from cli.utils import header, tekan_enter
-from config.settings import config
+from cli.utils import gagal, garis, header, info, peringatan, sukses, tekan_enter
+from config.settings import config, simpan_config
+from services.attendance_service import proses_kehadiran
 from services.auth_service import validasi_login
+from services.report_service import (
+    ekspor_csv,
+    ekspor_excel,
+    ekspor_json,
+    filter_absensi,
+    validasi_tanggal,
+)
+from services.user_service import (
+    daftar_pengguna_baru,
+    edit_data_pengguna,
+    hapus_data_pengguna,
+    lihat_pengguna,
+    lihat_semua_pengguna,
+)
+
 
 # ============================================================
-# FUNGSI: LOGIN ADMINISTRATOR
+# LOGIN ADMIN (UI)
 # ============================================================
-def login_admin():
-    """Autentikasi administrator dengan kredensial statis."""
+
+def menu_login_admin():
+    """Menampilkan form login dan memvalidasi kredensial administrator."""
     header("LOGIN ADMINISTRATOR")
     username = input("  Username : ")
     password = input("  Password : ")
 
     if validasi_login(username, password):
-        print("\n  [✓] Login berhasil! Selamat datang, Admin.")
+        sukses("\n  [✓] Login berhasil! Selamat datang, Admin.")
         return True
-    else:
-        print("\n  [✗] Username atau password salah!")
-        return False
 
-# ============================================================
-# MENU 4: KONFIGURASI SISTEM
-# ============================================================
-
-def konfigurasi_sistem():
-    """Mengubah parameter konfigurasi sistem."""
-    while True:
-        header("KONFIGURASI SISTEM")
-
-        print(f"  Konfigurasi saat ini:")
-        print(f"    1. Indeks Kamera           : {config['camera_index']}")
-        print(f"    2. Threshold Sensitivitas  : {config['threshold']}")
-        print(f"    3. Anti-Duplikasi (menit)  : {config['anti_duplicate_delay_menit']}")
-        print(f"    0. Kembali ke Menu Utama")
-
-        pilihan = input("\n  Pilih parameter yang ingin diubah: ").strip()
-
-        if pilihan == "1":
-            try:
-                nilai = int(input("    Indeks kamera baru: "))
-                config["camera_index"] = nilai
-                print(f"    [✓] Indeks kamera diubah menjadi {nilai}")
-            except ValueError:
-                print("    [✗] Input harus berupa angka!")
-
-        elif pilihan == "2":
-            try:
-                nilai = float(input("    Threshold baru (0.0 - 1.0): "))
-                if 0.0 <= nilai <= 1.0:
-                    config["threshold"] = nilai
-                    print(f"    [✓] Threshold diubah menjadi {nilai}")
-                else:
-                    print("    [✗] Nilai harus antara 0.0 dan 1.0!")
-            except ValueError:
-                print("    [✗] Input harus berupa angka desimal!")
-
-        elif pilihan == "3":
-            try:
-                nilai = int(input("    Delay anti-duplikasi (menit): "))
-                config["anti_duplicate_delay_menit"] = nilai
-                print(f"    [✓] Delay diubah menjadi {nilai} menit")
-            except ValueError:
-                print("    [✗] Input harus berupa angka!")
-
-        elif pilihan == "0":
-            break
-        else:
-            print("    [!] Pilihan tidak valid.")
-
-        tekan_enter()
+    gagal("\n  [✗] Username atau password salah!")
+    tekan_enter()
+    return False
