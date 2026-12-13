@@ -223,3 +223,83 @@ def _ui_hapus_pengguna():
         info("\n  [i] Penghapusan dibatalkan.")
 
     tekan_enter()
+
+# ============================================================
+# MENU 3: REKAP ABSENSI DAN PELAPORAN
+# ============================================================
+
+def menu_rekap_absensi():
+    """UI untuk filter dinamis rekap absensi dan ekspor ke CSV / Excel / JSON."""
+    header("REKAP ABSENSI DAN PELAPORAN")
+
+    print("  Masukkan filter (kosongkan dan tekan Enter untuk tampilkan semua):")
+    tanggal_mulai = input("    Tanggal Mulai (YYYY-MM-DD) : ").strip()
+    tanggal_akhir = input("    Tanggal Akhir (YYYY-MM-DD) : ").strip()
+    id_atau_nim = input("    ID Pengguna / NIM-NIP      : ").strip()
+
+    if tanggal_mulai and not validasi_tanggal(tanggal_mulai):
+        gagal("\n  [✗] Format Tanggal Mulai tidak valid! Gunakan YYYY-MM-DD (contoh: 2026-12-02).")
+        tekan_enter()
+        return
+
+    if tanggal_akhir and not validasi_tanggal(tanggal_akhir):
+        gagal("\n  [✗] Format Tanggal Akhir tidak valid! Gunakan YYYY-MM-DD (contoh: 2026-12-02).")
+        tekan_enter()
+        return
+
+    if tanggal_mulai and tanggal_akhir and tanggal_mulai > tanggal_akhir:
+        gagal("\n  [✗] Tanggal Mulai tidak boleh lebih besar dari Tanggal Akhir!")
+        tekan_enter()
+        return
+
+    garis("-", 72)
+    hasil = filter_absensi(
+        tanggal_mulai=tanggal_mulai,
+        tanggal_akhir=tanggal_akhir,
+        id_atau_nim=id_atau_nim,
+    )
+
+    if not hasil:
+        peringatan("  [!] Tidak ada data absensi yang sesuai filter.")
+        tekan_enter()
+        return
+
+    print(
+        f"\n  {'No':<4} {'ID':<8} {'NIM/NIP':<12} {'Nama':<18} "
+        f"{'Waktu':<20} {'Status'}"
+    )
+    garis("-", 72)
+    for i, r in enumerate(hasil, 1):
+        print(
+            f"  {i:<4} {r['id_pengguna']:<8} {r['nim_nip']:<12} {r['nama']:<18} "
+            f"{r['timestamp_hadir']:<20} {r['status']}"
+        )
+
+    info(f"\n  Total: {len(hasil)} catatan kehadiran")
+
+    garis("-", 72)
+    print("\n  Ekspor laporan?")
+    print("  1. Ekspor ke CSV (.csv)")
+    print("  2. Ekspor ke Excel (.xlsx)")
+    print("  3. Ekspor ke JSON (.json)")
+    print("  0. Tidak, kembali")
+
+    pilihan_ekspor = input("\n  Pilihan: ").strip()
+    label = tanggal_mulai or "semua"
+
+    try:
+        if pilihan_ekspor == "1":
+            path_file = ekspor_csv(hasil, label=label)
+            sukses(f"\n  [✓] Laporan berhasil diekspor ke '{path_file}'")
+        elif pilihan_ekspor == "2":
+            path_file = ekspor_excel(hasil, label=label)
+            sukses(f"\n  [✓] Laporan berhasil diekspor ke '{path_file}'")
+        elif pilihan_ekspor == "3":
+            path_file = ekspor_json(hasil, label=label)
+            sukses(f"\n  [✓] Laporan berhasil diekspor ke '{path_file}'")
+        else:
+            info("\n  [i] Ekspor dibatalkan.")
+    except OSError as e:
+        gagal(f"\n  [✗] Gagal menulis file laporan: {e}")
+
+    tekan_enter()
