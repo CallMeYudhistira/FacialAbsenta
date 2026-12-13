@@ -1,14 +1,43 @@
-# ============================================================
-# FUNGSI-FUNGSI UTILITAS
-# ============================================================
+"""
+Fungsi-fungsi tampilan CLI (garis, header, warna status, tekan_enter).
+Menggunakan colorama agar output terminal lebih rapi dan mudah dibaca.
+"""
 
-def garis(char="=", panjang=50):
+from colorama import Fore, Style, init
+
+init(autoreset=True)
+
+
+def garis(char="=", panjang=60):
+    """Mencetak garis pemisah."""
     print(char * panjang)
 
+
 def header(judul):
-    garis()
-    print(f"  {judul}")
-    garis()
+    """Mencetak header dengan judul berwarna cyan."""
+    print(Fore.CYAN + Style.BRIGHT + "=" * 60)
+    print(Fore.CYAN + Style.BRIGHT + f"  {judul}")
+    print(Fore.CYAN + Style.BRIGHT + "=" * 60)
+
+def sukses(pesan):
+    """Mencetak pesan sukses berwarna hijau."""
+    print(Fore.GREEN + pesan)
+
+def gagal(pesan):
+    """Mencetak pesan error/gagal berwarna merah."""
+    print(Fore.RED + pesan)
+
+def peringatan(pesan):
+    """Mencetak pesan peringatan berwarna kuning."""
+    print(Fore.YELLOW + pesan)
+
+def info(pesan):
+    """Mencetak pesan informasi berwarna cyan."""
+    print(Fore.CYAN + pesan)
 
 def tekan_enter():
-    input("\n[Tekan Enter untuk kembali ke menu...]")
+    """Menunggu user menekan Enter untuk melanjutkan."""
+    try:
+        input("\n[Tekan Enter untuk kembali ke menu...]")
+    except EOFError:
+        pass
