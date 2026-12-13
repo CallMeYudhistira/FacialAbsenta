@@ -22,3 +22,7 @@ def header(judul):
 def sukses(pesan):
     """Mencetak pesan sukses berwarna hijau."""
     print(Fore.GREEN + pesan)
+
+def gagal(pesan):
+    """Mencetak pesan error/gagal berwarna merah."""
+    print(Fore.RED + pesan)
