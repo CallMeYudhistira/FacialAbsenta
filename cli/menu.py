@@ -146,7 +146,7 @@ def _ui_daftar_pengguna():
 
 
 def _ui_tampilkan_pengguna():
-    """UI untuk menampilkan seluruh data pengguna terdaftar."""
+    """UI untuk menampilkan seluruh atau mencari satu data pengguna terdaftar."""
     header("DATA PENGGUNA TERDAFTAR")
 
     semua = lihat_semua_pengguna()
@@ -155,9 +155,23 @@ def _ui_tampilkan_pengguna():
         tekan_enter()
         return
 
-    print(f"  {'ID':<8} {'NIM/NIP':<14} {'Nama':<20} {'Role':<12} {'Wajah'}")
+    kata_kunci = input(
+        "  Cari ID Pengguna / NIM-NIP (kosongkan untuk tampilkan semua): "
+    ).strip()
+
+    if kata_kunci:
+        pengguna = lihat_pengguna(kata_kunci)
+        if pengguna is None:
+            gagal(f"\n  [✗] Pengguna dengan ID atau NIM/NIP '{kata_kunci}' tidak ditemukan.")
+            tekan_enter()
+            return
+        daftar_tampil = {pengguna["id_pengguna"]: pengguna}
+    else:
+        daftar_tampil = semua
+
+    print(f"\n  {'ID':<8} {'NIM/NIP':<14} {'Nama':<20} {'Role':<12} {'Wajah'}")
     garis("-", 64)
-    for uid, data in semua.items():
+    for uid, data in daftar_tampil.items():
         status_wajah = "✓" if data["wajah_terdaftar"] else "✗"
         print(
             f"  {uid:<8} {data['nim_nip']:<14} {data['nama']:<20} "
@@ -168,18 +182,20 @@ def _ui_tampilkan_pengguna():
 
 
 def _ui_edit_pengguna():
-    """UI untuk mengedit data pengguna."""
+    """UI untuk mengedit data pengguna berdasarkan ID atau NIM/NIP."""
     header("EDIT DATA PENGGUNA")
 
-    uid = input("  Masukkan ID Pengguna: ").strip()
-    pengguna = lihat_pengguna(uid)
+    kunci = input("  Masukkan ID Pengguna / NIM-NIP: ").strip()
+    pengguna = lihat_pengguna(kunci)
 
     if pengguna is None:
-        gagal(f"\n  [✗] ID '{uid}' tidak ditemukan.")
+        gagal(f"\n  [✗] Pengguna dengan ID atau NIM/NIP '{kunci}' tidak ditemukan.")
         tekan_enter()
         return
 
+    uid = pengguna["id_pengguna"]
     print("\n  Data saat ini:")
+    print(f"    ID      : {uid}")
     print(f"    Nama    : {pengguna['nama']}")
     print(f"    NIM/NIP : {pengguna['nim_nip']}")
     print(f"    Role    : {pengguna['role']}")
@@ -198,18 +214,20 @@ def _ui_edit_pengguna():
 
 
 def _ui_hapus_pengguna():
-    """UI untuk menghapus data pengguna."""
+    """UI untuk menghapus data pengguna berdasarkan ID atau NIM/NIP."""
     header("HAPUS DATA PENGGUNA")
 
-    uid = input("  Masukkan ID Pengguna: ").strip()
-    pengguna = lihat_pengguna(uid)
+    kunci = input("  Masukkan ID Pengguna / NIM-NIP: ").strip()
+    pengguna = lihat_pengguna(kunci)
 
     if pengguna is None:
-        gagal(f"\n  [✗] ID '{uid}' tidak ditemukan.")
+        gagal(f"\n  [✗] Pengguna dengan ID atau NIM/NIP '{kunci}' tidak ditemukan.")
         tekan_enter()
         return
 
+    uid = pengguna["id_pengguna"]
     print("\n  Data yang akan dihapus:")
+    print(f"    ID      : {uid}")
     print(f"    Nama    : {pengguna['nama']}")
     print(f"    NIM/NIP : {pengguna['nim_nip']}")
     print(f"    Role    : {pengguna['role']}")
@@ -218,7 +236,7 @@ def _ui_hapus_pengguna():
 
     if konfirmasi == "y":
         hapus_data_pengguna(uid)
-        sukses(f"\n  [✓] Pengguna '{uid}' dan data biometriknya berhasil dihapus.")
+        sukses(f"\n  [✓] Pengguna '{uid}' ({pengguna['nim_nip']}) dan data biometriknya berhasil dihapus.")
     else:
         info("\n  [i] Penghapusan dibatalkan.")
 
