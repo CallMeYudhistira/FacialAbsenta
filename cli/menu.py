@@ -303,3 +303,63 @@ def menu_rekap_absensi():
         gagal(f"\n  [✗] Gagal menulis file laporan: {e}")
 
     tekan_enter()
+
+# ============================================================
+# MENU 4: KONFIGURASI SISTEM
+# ============================================================
+
+def menu_konfigurasi_sistem():
+    """UI untuk mengubah dan menyimpan parameter konfigurasi sistem ke .env."""
+    while True:
+        header("KONFIGURASI SISTEM")
+
+        print("  Konfigurasi saat ini (tersimpan di .env):")
+        print(f"    1. Indeks Kamera           : {config['camera_index']}")
+        print(f"    2. Threshold Sensitivitas  : {config['threshold']}")
+        print(f"    3. Anti-Duplikasi (menit)  : {config['anti_duplicate_delay_menit']}")
+        print("    0. Kembali ke Menu Utama")
+
+        pilihan = input("\n  Pilih parameter yang ingin diubah: ").strip()
+
+        if pilihan == "1":
+            try:
+                nilai = int(input("    Indeks kamera baru (>= 0): "))
+                if nilai < 0:
+                    gagal("    [✗] Indeks kamera tidak boleh negatif!")
+                else:
+                    config["camera_index"] = nilai
+                    simpan_config()
+                    sukses(f"    [✓] Indeks kamera diubah menjadi {nilai} & disimpan ke .env")
+            except ValueError:
+                gagal("    [✗] Input harus berupa angka!")
+
+        elif pilihan == "2":
+            try:
+                nilai = float(input("    Threshold baru (0.0 - 1.0): "))
+                if 0.0 <= nilai <= 1.0:
+                    config["threshold"] = nilai
+                    simpan_config()
+                    sukses(f"    [✓] Threshold diubah menjadi {nilai} & disimpan ke .env")
+                else:
+                    gagal("    [✗] Nilai harus antara 0.0 dan 1.0!")
+            except ValueError:
+                gagal("    [✗] Input harus berupa angka desimal!")
+
+        elif pilihan == "3":
+            try:
+                nilai = int(input("    Delay anti-duplikasi (menit >= 0): "))
+                if nilai < 0:
+                    gagal("    [✗] Delay tidak boleh negatif!")
+                else:
+                    config["anti_duplicate_delay_menit"] = nilai
+                    simpan_config()
+                    sukses(f"    [✓] Delay diubah menjadi {nilai} menit & disimpan ke .env")
+            except ValueError:
+                gagal("    [✗] Input harus berupa angka!")
+
+        elif pilihan == "0":
+            break
+        else:
+            peringatan("    [!] Pilihan tidak valid.")
+
+        tekan_enter()
