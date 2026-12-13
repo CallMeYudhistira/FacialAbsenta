@@ -1,8 +1,6 @@
 """
-Engine pengenalan wajah (deteksi wajah, ekstraksi 128-d embedding, dan pencocokan).
-Mendukung dua mode:
-  1. Mode Kamera Real-Time (OpenCV + face_recognition)
-  2. Mode Simulasi (--sim) untuk pengujian tanpa kamera
+Engine pengenalan wajah (deteksi wajah, ekstraksi 128-d embedding, dan pencocokan)
+menggunakan OpenCV dan face_recognition secara real-time.
 """
 
 import time
@@ -14,15 +12,11 @@ import numpy as np
 from config.settings import config
 
 
-def rekam_wajah(sim_mode=False):
+def rekam_wajah():
     """
     Merekam sampel wajah pengguna baru dan mengekstrak vektor embedding 128 dimensi.
     Return: (berhasil: bool, embedding_list atau pesan_error: str)
     """
-    if sim_mode:
-        # Mode simulasi mengembalikan vektor dummy 128 dimensi
-        return True, [0.0] * 128
-
     cap = None
     try:
         cap = cv2.VideoCapture(config["camera_index"])
@@ -85,10 +79,13 @@ def rekam_wajah(sim_mode=False):
     finally:
         if cap is not None:
             cap.release()
-        cv2.destroyAllWindows()
+        try:
+            cv2.destroyAllWindows()
+        except Exception:
+            pass
 
 
-def scan_wajah(daftar_biometrik, sim_mode=False):
+def scan_wajah(daftar_biometrik):
     """
     Memindai wajah dari kamera dan mencocokkannya dengan embedding terdaftar.
     Parameter daftar_biometrik: list of (id_pengguna, nama, vector_list)
@@ -98,23 +95,6 @@ def scan_wajah(daftar_biometrik, sim_mode=False):
       - ("batal", None)
       - ("error_kamera", pesan_error)
     """
-    if sim_mode:
-        print("  [Kamera aktif - MODE SIMULASI]")
-        print(
-            f"  Konfigurasi: Threshold={config['threshold']}, "
-            f"Delay={config['anti_duplicate_delay_menit']} menit\n"
-        )
-        id_input = input(
-            "  Masukkan ID Pengguna yang terdeteksi\n"
-            "  (ketik 'unknown' jika tak dikenal, atau 'batal' untuk keluar): "
-        ).strip()
-
-        if id_input.lower() == "batal":
-            return "batal", None
-        if id_input.lower() == "unknown":
-            return "unknown", None
-        return "terdeteksi", id_input
-
     known_ids = [item[0] for item in daftar_biometrik]
     known_names = [item[1] for item in daftar_biometrik]
     known_encodings = [np.array(item[2], dtype=np.float64) for item in daftar_biometrik]
@@ -216,4 +196,7 @@ def scan_wajah(daftar_biometrik, sim_mode=False):
     finally:
         if cap is not None:
             cap.release()
-        cv2.destroyAllWindows()
+        try:
+            cv2.destroyAllWindows()
+        except Exception:
+            pass
