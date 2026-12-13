@@ -52,7 +52,10 @@ def _baca_csv(nama_file, kolom):
     path = _path_tabel(nama_file)
     if not path.exists():
         return pd.DataFrame(columns=kolom)
-    df = pd.read_csv(path, dtype=str, keep_default_na=False)
+    try:
+        df = pd.read_csv(path, dtype=str, keep_default_na=False)
+    except pd.errors.EmptyDataError:
+        return pd.DataFrame(columns=kolom)
     for k in kolom:
         if k not in df.columns:
             df[k] = ""
@@ -80,8 +83,12 @@ def verifikasi_password(password, stored_hash):
     if not stored_hash or "$" not in stored_hash:
         return False
     salt, expected_digest = stored_hash.split("$", 1)
+    try:
+        salt_bytes = bytes.fromhex(salt)
+    except ValueError:
+        return False
     actual_digest = hashlib.pbkdf2_hmac(
-        "sha256", password.encode("utf-8"), bytes.fromhex(salt), 100_000
+        "sha256", password.encode("utf-8"), salt_bytes, 100_000
     ).hex()
     return hmac.compare_digest(actual_digest, expected_digest)
 
@@ -322,17 +329,25 @@ def get_semua_biometrik():
     if df_biometrik.empty or df_pengguna.empty:
         return []
 
+    df_pengguna_aktif = df_pengguna[df_pengguna["role"] != "Administrator"]
+    if df_pengguna_aktif.empty:
+        return []
+
     df_gabung = pd.merge(
         df_biometrik,
-        df_pengguna[["id_pengguna", "nama"]],
+        df_pengguna_aktif[["id_pengguna", "nama"]],
         on="id_pengguna",
         how="inner",
     ).sort_values("id_pengguna")
 
     hasil = []
     for _, row in df_gabung.iterrows():
-        vektor = json.loads(row["vector_embedding"])
-        hasil.append((row["id_pengguna"], row["nama"], vektor))
+        try:
+            vektor = json.loads(row["vector_embedding"])
+        except (json.JSONDecodeError, TypeError):
+            continue
+        if isinstance(vektor, list) and vektor:
+            hasil.append((row["id_pengguna"], row["nama"], vektor))
     return hasil
 
 

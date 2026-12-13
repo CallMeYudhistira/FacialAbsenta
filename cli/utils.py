@@ -3,7 +3,15 @@ Fungsi-fungsi tampilan CLI (garis, header, warna status, tekan_enter).
 Menggunakan colorama agar output terminal lebih rapi dan mudah dibaca.
 """
 
+import sys
+
 from colorama import Fore, Style, init
+
+if hasattr(sys.stdout, "reconfigure"):
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
 
 init(autoreset=True)
 
