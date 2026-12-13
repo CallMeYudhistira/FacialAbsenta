@@ -363,3 +363,50 @@ def menu_konfigurasi_sistem():
             peringatan("    [!] Pilihan tidak valid.")
 
         tekan_enter()
+
+# ============================================================
+# MENU UTAMA
+# ============================================================
+
+def menu_utama(sim_mode=False):
+    """Loop utama aplikasi."""
+    while True:
+        try:
+            header("FACIAL ABSENTA - Sistem Absensi Face Recognition")
+            mode_teks = "Simulasi (--sim)" if sim_mode else "Kamera Real-Time"
+            info(f"  Mode Aktif: {mode_teks}\n")
+            print("  1. Catat Kehadiran")
+            print("  2. Kelola Data Pengguna")
+            print("  3. Rekap Absensi dan Pelaporan")
+            print("  4. Konfigurasi Sistem")
+            print("  0. Keluar")
+
+            pilihan = input("\n  Masukkan pilihan menu: ").strip()
+
+            if pilihan == "1":
+                menu_catat_kehadiran(sim_mode=sim_mode)
+
+            elif pilihan in ("2", "3", "4"):
+                if menu_login_admin():
+                    if pilihan == "2":
+                        menu_kelola_pengguna(sim_mode=sim_mode)
+                    elif pilihan == "3":
+                        menu_rekap_absensi()
+                    elif pilihan == "4":
+                        menu_konfigurasi_sistem()
+
+            elif pilihan == "0":
+                header("TERIMA KASIH")
+                info("  Aplikasi Facial Absenta ditutup.")
+                garis()
+                break
+            else:
+                peringatan("\n  [!] Pilihan tidak valid. Silakan coba lagi.")
+                tekan_enter()
+
+        except (KeyboardInterrupt, EOFError):
+            print()
+            header("TERIMA KASIH")
+            info("  Aplikasi Facial Absenta dihentikan oleh pengguna.")
+            garis()
+            break
