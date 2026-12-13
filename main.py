@@ -26,3 +26,9 @@ def parse_args():
         help="Jalankan dalam mode simulasi teks tanpa membuka kamera webcam",
     )
     return parser.parse_args()
+
+
+if __name__ == "__main__":
+    args = parse_args()
+    init_db()
+    menu_utama(sim_mode=args.sim)
