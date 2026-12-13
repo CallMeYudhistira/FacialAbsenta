@@ -2,8 +2,11 @@
 Logika filter rekap absensi & ekspor laporan nyata ke format CSV, Excel (.xlsx), dan JSON.
 """
 
+import json
 from datetime import datetime
 from pathlib import Path
+
+import pandas as pd
 
 from config import settings
 from storage.db_handler import get_riwayat_absensi
@@ -46,3 +49,18 @@ def _siapkan_path_ekspor(ekstensi, label="rekap"):
     stem_waktu = datetime.now().strftime("%Y%m%d_%H%M%S")
     label_bersih = "".join(c if c.isalnum() or c in "-_" else "_" for c in label)
     return export_dir / f"rekap_absensi_{label_bersih}_{stem_waktu}.{ekstensi}"
+
+def ekspor_csv(data, label="rekap"):
+    """Menulis data rekap absensi ke file CSV (.csv) dengan pandas. Return: path file hasil ekspor."""
+    path_file = _siapkan_path_ekspor("csv", label)
+    df = pd.DataFrame(data).reindex(columns=KOLOM_LAPORAN)
+    df.to_csv(path_file, index=False, encoding="utf-8-sig")
+    return str(path_file)
+
+
+def ekspor_json(data, label="rekap"):
+    """Menulis data rekap absensi ke file JSON (.json). Return: path file hasil ekspor."""
+    path_file = _siapkan_path_ekspor("json", label)
+    with open(path_file, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2, ensure_ascii=False)
+    return str(path_file)
