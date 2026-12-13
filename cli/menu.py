@@ -40,3 +40,49 @@ def menu_login_admin():
     gagal("\n  [✗] Username atau password salah!")
     tekan_enter()
     return False
+
+# ============================================================
+# MENU 1: CATAT KEHADIRAN
+# ============================================================
+
+def menu_catat_kehadiran(sim_mode=False):
+    """UI untuk proses pencatatan kehadiran real-time / simulasi."""
+    label_mode = "Simulasi" if sim_mode else "Kamera Real-Time"
+    header(f"CATAT KEHADIRAN ({label_mode})")
+
+    info(
+        f"  Konfigurasi aktif: Kamera={config['camera_index']}, "
+        f"Threshold={config['threshold']}, Delay={config['anti_duplicate_delay_menit']} menit\n"
+    )
+
+    status, detail = proses_kehadiran(sim_mode=sim_mode)
+
+    if status == "batal":
+        peringatan(f"\n  [i] {detail}")
+
+    elif status == "error_kamera":
+        gagal(f"\n  [✗] {detail}")
+        peringatan("  [i] Tips: Periksa koneksi kamera atau jalankan dengan flag '--sim'.")
+
+    elif status == "unknown":
+        peringatan("\n  [!] Wajah tidak dikenali (Unknown).")
+        peringatan(f"  [LOG] {detail}")
+
+    elif status == "tidak_ditemukan":
+        gagal(f"\n  [✗] ID '{detail}' tidak ditemukan dalam data.")
+
+    elif status == "duplikat":
+        peringatan(
+            f"\n  [!] {detail['nama']} baru saja melakukan absensi "
+            f"(anti-duplikasi: jeda {detail['delay']} menit, coba lagi ~{detail['sisa_menit']} menit lagi)."
+        )
+
+    elif status == "berhasil":
+        sukses("\n  [✓] Kehadiran berhasil dicatat!")
+        print(f"      ID      : {detail['id_pengguna']}")
+        print(f"      Nama    : {detail['nama']}")
+        print(f"      NIM/NIP : {detail['nim_nip']}")
+        print(f"      Role    : {detail['role']}")
+        print(f"      Waktu   : {detail['waktu']}")
+
+    tekan_enter()
