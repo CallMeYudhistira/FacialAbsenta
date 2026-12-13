@@ -97,7 +97,8 @@ def scan_wajah(daftar_biometrik):
     """
     known_ids = [item[0] for item in daftar_biometrik]
     known_names = [item[1] for item in daftar_biometrik]
-    known_encodings = [np.array(item[2], dtype=np.float64) for item in daftar_biometrik]
+    known_nim = [item[2] for item in daftar_biometrik]
+    known_encodings = [np.array(item[3], dtype=np.float64) for item in daftar_biometrik]
 
     cap = None
     try:
@@ -142,7 +143,7 @@ def scan_wajah(daftar_biometrik):
                     jarak_min = float(jarak[idx_terbaik])
 
                     if jarak_min <= config["threshold"]:
-                        label = f"{known_ids[idx_terbaik]} - {known_names[idx_terbaik]}"
+                        label = f"{known_ids[idx_terbaik]} - {known_names[idx_terbaik]} - {known_nim[idx_terbaik]}"
                         cv2.rectangle(
                             tampilan,
                             (left * 2, top * 2),

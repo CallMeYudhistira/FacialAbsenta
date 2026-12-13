@@ -56,7 +56,7 @@ Sistem presensi konvensional rentan terhadap manipulasi (*titip absen*), kesalah
 | Kode SKPL | Fitur | Deskripsi Implementasi |
 | :--- | :--- | :--- |
 | `SKPL-F01` – `SKPL-F04` | **Registrasi & Ekstraksi Biometrik** | Input NIM/NIP (unik), Nama Lengkap, dan Role (`Mahasiswa`/`Dosen`/`Staf`), perekaman wajah via webcam (`SPASI`), serta ekstraksi *facial embedding* 128 dimensi ke `biometrik.csv`. |
-| `SKPL-F05` – `SKPL-F06` | **Manajemen Data Pengguna** | Menampilkan daftar pengguna dan status biometrik, memperbarui data profil (penuh atau parsial), serta menghapus pengguna beserta data biometrik & riwayat absensinya (*cascade*). |
+| `SKPL-F05` – `SKPL-F06` | **Manajemen Data Pengguna** | Menampilkan daftar atau mencari pengguna (via ID Pengguna atau NIM/NIP), memperbarui data profil (penuh atau parsial), serta menghapus pengguna beserta data biometrik & riwayat absensinya (*cascade*). |
 | `SKPL-F07` – `SKPL-F12` | **Presensi *Real-Time* Otomatis** | Membuka *stream* kamera, mendeteksi posisi wajah (*bounding box*), menghitung jarak vektor *Euclidean distance* terhadap `TOLERANCE_THRESHOLD`, dan mencatat kehadiran (ID, NIM/NIP, Nama, Tanggal, Waktu, Status) ke `absensi.csv`. |
 | `SKPL-F13` | **Pencegahan Presensi Ganda** | Menerapkan jeda waktu (*anti-duplication delay* dalam satuan menit) agar pengguna yang sama tidak tercatat berulang kali dalam rentang waktu yang dikonfigurasi. |
 | `SKPL-F14` – `SKPL-F15` | **Penanganan Wajah Tak Dikenal** | Menandai wajah yang jarak kemiripannya melebihi *threshold* (atau saat belum ada data biometrik) sebagai `Unknown` dan mencatat percobaan akses beserta *timestamp* ke `logs/unknown_attempts.log`. |
@@ -121,9 +121,9 @@ Mengacu pada **Bab 4 SKPL**:
   │
   ├── 2. Kelola Data Pengguna (Wajib Login Admin)
   │     ├── 1. Pendaftaran Pengguna Baru -> Input NIM/NIP, Nama, Role -> Rekam wajah (SPASI) -> Simpan
-  │     ├── 2. Tampilkan Data Pengguna   -> Tabel ID, NIM/NIP, Nama, Role, Status Wajah
-  │     ├── 3. Edit Data Pengguna        -> Ubah Nama / NIM-NIP / Role berdasarkan ID
-  │     └── 4. Hapus Data Pengguna       -> Konfirmasi (y/n) -> Hapus profil, biometrik, & absensi
+  │     ├── 2. Tampilkan Data Pengguna   -> Tampil semua atau cari via ID / NIM-NIP
+  │     ├── 3. Edit Data Pengguna        -> Ubah Nama / NIM-NIP / Role berdasarkan ID atau NIM/NIP
+  │     └── 4. Hapus Data Pengguna       -> Cari via ID / NIM-NIP -> Konfirmasi (y/n) -> Hapus profil, biometrik, & absensi
   │
   ├── 3. Rekap Absensi dan Pelaporan (Wajib Login Admin)
   │     └── Input filter (Tanggal Mulai, Tanggal Akhir, ID/NIM-NIP)
