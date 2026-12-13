@@ -18,3 +18,7 @@ def header(judul):
     print(Fore.CYAN + Style.BRIGHT + "=" * 60)
     print(Fore.CYAN + Style.BRIGHT + f"  {judul}")
     print(Fore.CYAN + Style.BRIGHT + "=" * 60)
+
+def sukses(pesan):
+    """Mencetak pesan sukses berwarna hijau."""
+    print(Fore.GREEN + pesan)
