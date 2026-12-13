@@ -13,18 +13,25 @@ from storage.db_handler import (
 )
 
 
-def daftar_pengguna_baru(nim_nip, nama, role, sim_mode=False):
+def daftar_pengguna_baru(nim_nip, nama, role):
     """
     Mendaftarkan pengguna baru + merekam wajah.
     Return: (berhasil: bool, id_baru_atau_pesan_error: str)
     """
+    nim_nip = (nim_nip or "").strip()
+    nama = (nama or "").strip()
+    role = (role or "").strip()
+
     if not nim_nip or not nama or not role:
         return False, "Semua field harus diisi!"
+
+    if role.lower() == "administrator":
+        return False, "Role 'Administrator' tidak dapat digunakan untuk pengguna absensi."
 
     if get_pengguna_by_nim(nim_nip) is not None:
         return False, f"NIM/NIP '{nim_nip}' sudah terdaftar!"
 
-    ok, hasil_rekam = rekam_wajah(sim_mode=sim_mode)
+    ok, hasil_rekam = rekam_wajah()
     if not ok:
         return False, hasil_rekam
 
@@ -50,6 +57,13 @@ def edit_data_pengguna(uid, nama=None, nim_nip=None, role=None):
     pengguna = lihat_pengguna(uid)
     if pengguna is None:
         return False, f"ID '{uid}' tidak ditemukan."
+
+    nama = nama.strip() if isinstance(nama, str) else nama
+    nim_nip = nim_nip.strip() if isinstance(nim_nip, str) else nim_nip
+    role = role.strip() if isinstance(role, str) else role
+
+    if role and role.lower() == "administrator":
+        return False, "Role 'Administrator' tidak dapat digunakan untuk pengguna absensi."
 
     if nim_nip and nim_nip != pengguna["nim_nip"]:
         duplikat = get_pengguna_by_nim(nim_nip)
