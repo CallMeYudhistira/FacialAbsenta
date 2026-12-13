@@ -26,3 +26,7 @@ def sukses(pesan):
 def gagal(pesan):
     """Mencetak pesan error/gagal berwarna merah."""
     print(Fore.RED + pesan)
+
+def peringatan(pesan):
+    """Mencetak pesan peringatan berwarna kuning."""
+    print(Fore.YELLOW + pesan)
