@@ -34,3 +34,10 @@ def peringatan(pesan):
 def info(pesan):
     """Mencetak pesan informasi berwarna cyan."""
     print(Fore.CYAN + pesan)
+
+def tekan_enter():
+    """Menunggu user menekan Enter untuk melanjutkan."""
+    try:
+        input("\n[Tekan Enter untuk kembali ke menu...]")
+    except EOFError:
+        pass
